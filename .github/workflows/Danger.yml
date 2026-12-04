@@ -4,6 +4,13 @@ on:
 jobs:
   Danger:
     runs-on: ubuntu-latest
+    # Só o que o Danger usa: ler o código e comentar no PR. Sem isto o job
+    # herdava o padrão do repositório (escrita) e a action de terceiro abaixo
+    # recebia um token capaz de dar push.
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
     steps:
       - name: Checkout to target repository
         uses: actions/checkout@v4
@@ -21,7 +28,8 @@ jobs:
         run: ls -la source-repo
 
       - name: Danger
-        uses: 417-72KI/danger-swiftlint@v5.10 # Look at the `Note for version`
+        # Presa por commit: uma tag pode ser movida para outro código.
+        uses: 417-72KI/danger-swiftlint@be83293124f2c7a628c7610583d3cc67a367c92b # v5.10
         with:
           dangerfile: source-repo/Dangerfile.swift
         env:
